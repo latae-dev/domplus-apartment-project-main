@@ -1,0 +1,336 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum RoomStatus {
+  OCCUPIED
+  VACANT
+}
+
+enum Gender {
+  MALE
+  FEMALE
+  UNSPECIFIED
+}
+
+enum LeaseStatus {
+  ACTIVE
+  ENDED
+  CANCELLED
+}
+
+enum PaymentStatus {
+  PAID
+  PENDING
+  OVERDUE
+}
+
+enum MaintenanceStatus {
+  PENDING
+  IN_PROGRESS
+  DONE
+  CANCELLED
+}
+
+enum NotificationType {
+  MAINTENANCE_NEW
+  PAYMENT_RECEIVED
+  LEASE_EXPIRING
+  ROOM_AVAILABLE
+}
+
+enum Plan {
+  FREE
+  PREMIUM
+}
+
+enum UserRole {
+  OWNER
+  MANAGER
+  STAFF
+}
+
+enum PortalTokenType {
+  INVITE
+  RESET
+}
+
+enum ChatSenderType {
+  STAFF
+  TENANT
+}
+
+model User {
+  id              String                @id @default(cuid())
+  email           String                @unique
+  passwordHash    String
+  displayName     String
+  avatarUrl       String?
+  role            UserRole              @default(OWNER)
+  isPlatformAdmin Boolean               @default(false)
+  dormitories     DormitoryMember[]
+  messages        Message[]
+  invitationsSent DormitoryInvitation[] @relation("InvitationInviter")
+  auditLogs       AuditLog[]
+  uploadedFiles   FileAsset[]
+  chatMessages    ChatMessage[]
+}
+
+model LoginThrottle {
+  keyHash         String    @id
+  attempts        Int       @default(0)
+  windowStartedAt DateTime  @default(now())
+  blockedUntil    DateTime?
+  updatedAt       DateTime  @updatedAt
+
+  @@index([updatedAt])
+}
+
+model Dormitory {
+  id            String                @id @default(cuid())
+  name          String
+  plan          Plan                  @default(FREE)
+  rooms         Room[]
+  members       DormitoryMember[]
+  expenses      Expense[]
+  notifications Notification[]
+  messages      Message[]
+  tenants       Tenant[]
+  invitations   DormitoryInvitation[]
+  auditLogs     AuditLog[]
+  files         FileAsset[]
+  conversations Conversation[]
+}
+
+model FileAsset {
+  id           String    @id @default(cuid())
+  dormitoryId  String
+  uploaderId   String
+  originalName String
+  mimeType     String
+  size         Int
+  storageKey   String    @unique
+  createdAt    DateTime  @default(now())
+  dormitory    Dormitory @relation(fields: [dormitoryId], references: [id])
+  uploader     User      @relation(fields: [uploaderId], references: [id])
+
+  @@index([dormitoryId, createdAt])
+}
+
+model AuditLog {
+  id          String     @id @default(cuid())
+  actorId     String?
+  dormitoryId String?
+  action      String
+  entityType  String
+  entityId    String?
+  metadata    Json?
+  createdAt   DateTime   @default(now())
+  actor       User?      @relation(fields: [actorId], references: [id])
+  dormitory   Dormitory? @relation(fields: [dormitoryId], references: [id])
+
+  @@index([dormitoryId, createdAt])
+  @@index([actorId, createdAt])
+  @@index([action, createdAt])
+}
+
+model DormitoryInvitation {
+  id          String    @id @default(cuid())
+  dormitoryId String
+  invitedById String
+  email       String
+  role        UserRole
+  tokenHash   String    @unique
+  expiresAt   DateTime
+  acceptedAt  DateTime?
+  createdAt   DateTime  @default(now())
+  dormitory   Dormitory @relation(fields: [dormitoryId], references: [id])
+  invitedBy   User      @relation("InvitationInviter", fields: [invitedById], references: [id])
+
+  @@index([dormitoryId, email])
+  @@index([expiresAt])
+}
+
+model DormitoryMember {
+  userId      String
+  dormitoryId String
+  role        UserRole
+  user        User      @relation(fields: [userId], references: [id])
+  dormitory   Dormitory @relation(fields: [dormitoryId], references: [id])
+
+  @@id([userId, dormitoryId])
+}
+
+model Room {
+  id            String               @id @default(cuid())
+  dormitoryId   String
+  number        String
+  floor         Int
+  monthlyRent   Int
+  status        RoomStatus           @default(VACANT)
+  coverImageUrl String?
+  updatedAt     DateTime             @updatedAt
+  dormitory     Dormitory            @relation(fields: [dormitoryId], references: [id])
+  leases        Lease[]
+  maintenance   MaintenanceRequest[]
+
+  @@unique([dormitoryId, number])
+  @@index([dormitoryId, status])
+}
+
+model Tenant {
+  id           String              @id @default(cuid())
+  dormitoryId  String
+  title        String
+  firstName    String
+  lastName     String
+  gender       Gender              @default(UNSPECIFIED)
+  phone        String?
+  avatarUrl    String?
+  dormitory    Dormitory           @relation(fields: [dormitoryId], references: [id])
+  leases       Lease[]
+  account      TenantAccount?
+  portalTokens TenantAccessToken[]
+  conversation Conversation?
+
+  @@index([dormitoryId])
+}
+
+model TenantAccount {
+  id           String        @id @default(cuid())
+  tenantId     String        @unique
+  email        String        @unique
+  passwordHash String
+  createdAt    DateTime      @default(now())
+  tenant       Tenant        @relation(fields: [tenantId], references: [id])
+  chatMessages ChatMessage[]
+}
+
+model TenantAccessToken {
+  id        String          @id @default(cuid())
+  tenantId  String
+  email     String
+  type      PortalTokenType
+  tokenHash String          @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime        @default(now())
+  tenant    Tenant          @relation(fields: [tenantId], references: [id])
+
+  @@index([tenantId, type, expiresAt])
+}
+
+model Conversation {
+  id           String        @id @default(cuid())
+  dormitoryId  String
+  tenantId     String        @unique
+  staffReadAt  DateTime?
+  tenantReadAt DateTime?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  dormitory    Dormitory     @relation(fields: [dormitoryId], references: [id])
+  tenant       Tenant        @relation(fields: [tenantId], references: [id])
+  messages     ChatMessage[]
+
+  @@index([dormitoryId, createdAt])
+}
+
+model ChatMessage {
+  id                    String         @id @default(cuid())
+  conversationId        String
+  senderType            ChatSenderType
+  senderUserId          String?
+  senderTenantAccountId String?
+  body                  String
+  createdAt             DateTime       @default(now())
+  conversation          Conversation   @relation(fields: [conversationId], references: [id])
+  senderUser            User?          @relation(fields: [senderUserId], references: [id])
+  senderTenantAccount   TenantAccount? @relation(fields: [senderTenantAccountId], references: [id])
+
+  @@index([conversationId, createdAt])
+}
+
+model Lease {
+  id        String      @id @default(cuid())
+  roomId    String
+  tenantId  String
+  startDate DateTime
+  endDate   DateTime
+  rent      Int
+  deposit   Int
+  status    LeaseStatus @default(ACTIVE)
+  room      Room        @relation(fields: [roomId], references: [id])
+  tenant    Tenant      @relation(fields: [tenantId], references: [id])
+  payments  Payment[]
+
+  @@index([status])
+  @@index([roomId, status])
+}
+
+model Payment {
+  id      String        @id @default(cuid())
+  leaseId String
+  amount  Int
+  period  String
+  status  PaymentStatus @default(PENDING)
+  paidAt  DateTime?
+  lease   Lease         @relation(fields: [leaseId], references: [id])
+
+  @@unique([leaseId, period])
+  @@index([status, paidAt])
+}
+
+model Expense {
+  id          String    @id @default(cuid())
+  dormitoryId String
+  category    String
+  amount      Int
+  spentAt     DateTime
+  note        String?
+  dormitory   Dormitory @relation(fields: [dormitoryId], references: [id])
+
+  @@index([dormitoryId, spentAt])
+}
+
+model MaintenanceRequest {
+  id        String            @id @default(cuid())
+  roomId    String
+  title     String
+  status    MaintenanceStatus @default(PENDING)
+  createdAt DateTime          @default(now())
+  room      Room              @relation(fields: [roomId], references: [id])
+
+  @@index([status])
+}
+
+model Notification {
+  id          String           @id @default(cuid())
+  dormitoryId String
+  type        NotificationType
+  title       String
+  body        String
+  href        String?
+  readAt      DateTime?
+  createdAt   DateTime         @default(now())
+  dormitory   Dormitory        @relation(fields: [dormitoryId], references: [id])
+
+  @@index([dormitoryId, createdAt])
+}
+
+model Message {
+  id          String    @id @default(cuid())
+  dormitoryId String
+  authorId    String
+  body        String
+  createdAt   DateTime  @default(now())
+  dormitory   Dormitory @relation(fields: [dormitoryId], references: [id])
+  author      User      @relation(fields: [authorId], references: [id])
+
+  @@index([dormitoryId, createdAt])
+}

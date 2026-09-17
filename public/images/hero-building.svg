@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 280" preserveAspectRatio="xMaxYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#d9eef6"/>
+      <stop offset="100%" stop-color="#f7fbf9"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="280" fill="url(#sky)"/>
+  <rect x="180" y="40" width="280" height="220" rx="8" fill="#e8eef1"/>
+  <rect x="200" y="58" width="240" height="150" fill="#c5d5de"/>
+  <g fill="#8fb7c9">
+    <rect x="220" y="74" width="40" height="28" rx="3"/>
+    <rect x="280" y="74" width="40" height="28" rx="3"/>
+    <rect x="340" y="74" width="40" height="28" rx="3"/>
+    <rect x="220" y="114" width="40" height="28" rx="3"/>
+    <rect x="280" y="114" width="40" height="28" rx="3"/>
+    <rect x="340" y="114" width="40" height="28" rx="3"/>
+    <rect x="220" y="154" width="40" height="28" rx="3"/>
+    <rect x="280" y="154" width="40" height="28" rx="3"/>
+    <rect x="340" y="154" width="40" height="28" rx="3"/>
+  </g>
+  <rect x="290" y="198" width="60" height="62" fill="#1e8a5a"/>
+  <rect x="120" y="90" width="70" height="170" fill="#d7e3ea"/>
+  <rect x="450" y="70" width="90" height="190" fill="#d0dde4"/>
+  <rect x="0" y="240" width="640" height="40" fill="#b7c9b4"/>
+</svg>
