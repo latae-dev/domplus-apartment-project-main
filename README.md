@@ -1,6 +1,12 @@
 # DormPlus
 
-ระบบจัดการหอพักภาษาไทยบน Next.js, PostgreSQL และ Prisma รองรับหลายหอ รายงาน การแจ้งเตือน สมาชิก ไฟล์ภายในระบบ audit log และพอร์ทัลผู้เช่า
+ระบบจัดการหอพักภาษาไทยบน Next.js, PostgreSQL และ Prisma รองรับหลายหอพัก (Multi-tenant) รายงาน การแจ้งเตือน จัดการสมาชิก ไฟล์ภายในระบบ Audit Log และพอร์ทัลผู้เช่า
+
+## Tech Stack
+
+- **Frontend / Full Stack:** Next.js, React, TypeScript, Tailwind CSS, Recharts
+- **Backend / Database:** PostgreSQL, Prisma ORM, NextAuth, Zod
+- **Testing:** Vitest, Playwright (E2E)
 
 ## เริ่มใช้งาน
 
@@ -18,7 +24,6 @@ pnpm dev
 - `manager@suksan.local` — MANAGER
 - `staff@suksan.local` — STAFF
 - `tenant101@suksan.local` — tenant portal (เข้าที่ `/portal/login`)
-- dormplus123
 
 ## ตรวจสอบคุณภาพ
 
@@ -32,33 +37,13 @@ pnpm test:e2e
 
 ดูขั้นตอน backup, restore และข้อจำกัด single-instance ที่ `docs/OPERATIONS.md`
 
-## มีอะไรบ้าง
+## เอกสารประกอบ
 
+| ไฟล์ | เนื้อหา |
+| --- | --- |
+| `DESIGN.md` | ระบบดีไซน์: สี ฟอนต์ ระยะ layout และสเปกคอมโพเนนต์ |
+| `SPEC.md` | ขอบเขตงาน, data model, สูตร KPI, API, seed data, acceptance criteria |
+| `RULES.md` | มาตรฐานการเขียนโค้ด ภาษา วันที่/เงิน accessibility และความปลอดภัย |
+| `assets/reference-dashboard.png` | ภาพหน้าจอต้นแบบ |
 
-| ไฟล์                             | เนื้อหา                                                              |
-| -------------------------------- | -------------------------------------------------------------------- |
-| `DESIGN.md`                      | ระบบดีไซน์: สี ฟอนต์ ระยะ layout และสเปกทุกคอมโพเนนต์                |
-| `SPEC.md`                        | ขอบเขตงาน, data model, สูตร KPI, API, seed data, acceptance criteria |
-| `RULES.md`                       | กฎการเขียนโค้ด ภาษา วันที่/เงิน accessibility ความปลอดภัย            |
-| `AGENT.md`                       | คู่มือสำหรับ AI agent ทั่วไป: setup, ลำดับงาน, definition of done    |
-| `CLAUDE.md`                      | ไฟล์ memory สำหรับ Claude Code (import ไฟล์อื่นอัตโนมัติ)            |
-| `assets/reference-dashboard.png` | ภาพหน้าจอต้นแบบ                                                      |
-
-
-
-
-## วิธีใช้
-
-1. แตก zip ไว้ที่ root ของโปรเจกต์ (ระดับเดียวกับ `package.json`)
-2. ถ้าใช้ Codex / Cursor / เครื่องมือที่อ่าน `AGENTS.md` ให้รัน `ln -s AGENT.md AGENTS.md` (หรือเปลี่ยนชื่อไฟล์)
-3. สั่ง agent ว่า: *"อ่าน AGENT.md แล้วเริ่ม Phase 1"*
-
-
-
-## หมายเหตุ
-
-- ค่าสีและฟอนต์ถอดจากภาพหน้าจอแบบประมาณ ถ้ามีไฟล์ดีไซน์ต้นฉบับให้ปรับตาม
-- Tech stack ใน SPEC.md เป็นข้อเสนอ เปลี่ยนได้ตามทีม
-- ชื่อบุคคลและข้อมูลทั้งหมดเป็นข้อมูลสมมติ
-- ดูข้อสังเกตเรื่องจุดที่ภาพดีไซน์ขัดกันเองได้ที่ `SPEC.md` §11
-
+> หมายเหตุ: ชื่อบุคคลและข้อมูลตัวอย่างทั้งหมดเป็นข้อมูลสมมติสำหรับทดสอบระบบ
